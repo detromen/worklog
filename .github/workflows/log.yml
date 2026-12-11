@@ -1,0 +1,31 @@
+name: Publish Log
+
+on:
+  schedule:
+    - cron: "51 19 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: true
+
+      - name: Configure git
+        run: |
+          git config user.name "${{ secrets.GIT_NAME || 'detromen' }}"
+          git config user.email "${{ secrets.GIT_EMAIL || '366882769+detromen@users.noreply.github.com' }}"
+
+      - name: Record worklog
+        run: bash scripts/log.sh
+
+      - name: Push
+        run: |
+          git pull --rebase origin HEAD || true
+          git push
